@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 (sin publicar)
+
+- Cliente vPOS 0.3: single_buy, confirmations, rollback, preauthorizations/confirm,
+  cards/new, users/:id/cards (listar y borrar), charge.
+- Cliente Bancard QR: generate-qr-express y revert.
+- Validación de confirmaciones (webhook) y Rails engine con `POST /bancard/confirmations`.
+- Helper `bancard_checkout_iframe` y `Bancard.checkout_url`.
+- Generador `rails g bancard:install`.
