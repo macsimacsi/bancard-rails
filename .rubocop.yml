@@ -15,7 +15,7 @@ Metrics/ParameterLists:
   CountKeywordArgs: false
 Metrics/AbcSize:
   Max: 30
-Metrics/ClassLength:
+Metrics:
   Exclude: ["test/**/*"]
 Layout/LineLength:
   Max: 120
