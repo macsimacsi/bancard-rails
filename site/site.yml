@@ -1,0 +1,132 @@
+# Datos de la web. El contenido de la documentación está en docs/.
+name: bancard-rails
+module: Bancard
+clients: { "client": "Bancard::Client", "qr": "Bancard::QR::Client" }
+url: https://macsimacsi.github.io/bancard-rails
+repo: https://github.com/macsimacsi/bancard-rails
+raw: https://raw.githubusercontent.com/macsimacsi/bancard-rails/main
+summary: "Gema de Ruby on Rails, no oficial, para cobrar con Bancard en Paraguay: vPOS 0.3 con formulario embebido, confirmaciones validadas, tarjetas guardadas y Bancard QR."
+headline: "Cobrá con Bancard desde tu app Rails"
+lead: "Una gema para mostrar el formulario de vPOS en tu tienda, recibir la confirmación con el token validado y guardar tarjetas. En español y con las trampas ya anotadas."
+fine: "Ruby 3.1 o superior, Rails 7.1 o superior. Licencia MIT."
+disclaimer: "Proyecto independiente y de código abierto. No es un producto oficial de Bancard ni tiene su respaldo. Bancard es una marca de su titular."
+
+colors: { field: "#b0125c", field-deep: "#74093b", accent: "#ffd23f", link: "#a30f54", link-night: "#ff9cc6" }
+lace: { spokes: 48, petals: 12 }
+
+siblings:
+  - { name: pagopar-rails, url: "https://macsimacsi.github.io/pagopar-rails/" }
+  - { name: dinelco-rails, url: "https://macsimacsi.github.io/dinelco-rails/" }
+
+nav:
+  - title: Empezar
+    pages: [inicio-rapido, confirmaciones, tarjetas, qr]
+  - title: Hacerlo bien
+    pages: [tips, pruebas, produccion, errores]
+  - title: Consultar
+    pages: [referencia, agentes]
+
+flow:
+  title: "Así viaja un pago"
+  steps:
+    - who: "Tu servidor"
+      title: "Pide un process_id"
+      text: "Mandás el monto y un identificador único. La gema arma la firma."
+    - who: "Tu página"
+      title: "Muestra el formulario"
+      text: "El cliente carga la tarjeta en un iframe de Bancard. El número no pasa por tu servidor."
+    - who: "Bancard"
+      title: "Confirma el resultado"
+      text: "El engine valida el token y rechaza lo que no coincide."
+    - who: "Tu app"
+      title: "Cierra el pedido"
+      text: "Comparás el monto y marcás el pago. Si el aviso no llega, un job lo consulta."
+
+code:
+  - caption: "Iniciar el pago"
+    language: ruby
+    source: |
+      response = Bancard.client.single_buy(
+        shop_process_id: payment.id,
+        amount: payment.amount,
+        description: "Pedido #{order.id}",
+        return_url: order_url(order),
+        cancel_url: order_url(order)
+      )
+      payment.update!(process_id: response["process_id"])
+  - caption: "Recibir el resultado"
+    language: ruby
+    source: |
+      Bancard.configure do |config|
+        config.on_confirmation = ->(confirmation) do
+          payment = Payment.find(confirmation.shop_process_id)
+          payment.settle!(confirmation)
+        end
+      end
+
+tips:
+  - title: "Un identificador por intento"
+    text: "Si usás el id del pedido como shop_process_id, el cliente no puede reintentar después de un rechazo."
+  - title: "Volver no es pagar"
+    text: "Los parámetros de return_url viajan por el navegador y se pueden escribir a mano. Decide la confirmación."
+  - title: "El staging que cobra de verdad"
+    text: "Un servidor de pruebas con RAILS_ENV=production apunta a Bancard producción. Definí el entorno de forma explícita."
+  - title: "El iframe en blanco"
+    text: "Casi siempre es la Content Security Policy. En staging, el puerto 8888 forma parte del origen."
+  - title: "Un timeout no es un rechazo"
+    text: "Si charge no respondió, consultá antes de cobrar otra vez."
+  - title: "Avisos cada 5 minutos con 401"
+    text: "Bancard manda un POST vacío para monitorear tu URL. No es un ataque."
+
+status:
+  - label: "Pruebas"
+    text: "Tests automáticos con respuestas simuladas, en Ruby 3.2 a 3.4 y Rails 7.1 a 8.1. Todavía no se probó contra los servidores de Bancard."
+  - label: "vPOS 0.3"
+    text: "Pago, consulta, reversa, preautorización, catastro, cobro con tarjeta guardada."
+  - label: "Bancard QR"
+    text: "Genera y revierte. Falta recibir el aviso de pago."
+  - label: "Instalación"
+    text: "Desde GitHub. Todavía no está en RubyGems."
+
+help:
+  - "Hacer un pago, una consulta y una reversa en el staging de Bancard."
+  - "Averiguar qué respuesta espera Bancard a su POST vacío de monitoreo."
+  - "Compartir el formato del aviso de pagos QR para sumarlo al engine."
+
+# Usuarios de GitHub. Agregate en tu pull request, acá y en el README.
+contributors:
+  - macsimacsi
+
+# Tiene que ser igual al pedido de docs/agentes.md (lo comprueba test/docs_test.rb).
+prompt: |
+  Integrá Bancard vPOS en esta app Rails con la gema bancard-rails.
+
+  1. Agregá la gema al Gemfile desde github: "macsimacsi/bancard-rails" y corré bundle install.
+  2. Leé AGENTS.md y docs/inicio-rapido.md, docs/confirmaciones.md y docs/tips.md
+     dentro de la carpeta que devuelve `bundle show bancard-rails`.
+  3. Mostrame un plan corto antes de tocar código: qué modelo representa el pedido,
+     dónde va el botón de pago y qué migraciones hacen falta.
+  4. Implementalo con tests, siguiendo docs/pruebas.md.
+  5. No escribas claves en el código ni llames a los servidores de Bancard.
+     Al final decime qué tengo que cargar yo en las credenciales y en el portal.
+
+llms_notes: |
+  Reglas para quien integra la gema:
+
+  - Marcá un pedido como pagado solo desde una `Bancard::Confirmation` válida o desde `Bancard.client.confirmation`. Los parámetros que vuelven en `return_url` no prueban nada.
+  - Usá un `shop_process_id` entero y único **por intento de pago**, no por pedido. No uses UUID.
+  - Compará `confirmation.amount` con el monto que guardaste al iniciar el pago.
+  - Hacé idempotente `on_confirmation`: puede llegar junto con la conciliación. Usá `with_lock`.
+  - Programá un job que consulte los pagos pendientes de más de 10 minutos.
+  - Ante `Bancard::ConnectionError` en `charge`, consultá antes de volver a cobrar.
+  - No guardes `alias_token` en la base: pedí `users_cards` justo antes de usarlo.
+  - Si la app tiene CSP, agregá los servidores de Bancard a `frame_src` (el de staging lleva `:8888`).
+
+  Sin verificar o sin implementar:
+
+  - La gema se probó con respuestas simuladas, no contra los servidores de Bancard.
+  - El engine no recibe avisos de pagos QR. No inventes un endpoint para eso.
+  - `config.environment = :staging` no cambia el servidor de QR, que por defecto es el de producción.
+  - No está confirmado qué respuesta espera Bancard a su `POST` vacío de monitoreo; hoy el engine responde `401`.
+
+  Proyecto independiente y de código abierto. No es un producto oficial de Bancard ni tiene su respaldo. Bancard es una marca de su titular.
