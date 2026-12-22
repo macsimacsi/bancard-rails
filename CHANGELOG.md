@@ -8,3 +8,4 @@
 - Validación de confirmaciones (webhook) y Rails engine con `POST /bancard/confirmations`.
 - Helper `bancard_checkout_iframe` y `Bancard.checkout_url`.
 - Generador `rails g bancard:install`.
+- Documentación AI-first: guías en `docs/`, `AGENTS.md`, `llms.txt` y web generada desde la misma fuente.
