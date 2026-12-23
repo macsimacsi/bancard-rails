@@ -14,7 +14,7 @@ Los métodos de cliente devuelven un `Bancard::Response` o lanzan `Bancard::ApiE
 | `preauthorization_confirm` | `shop_process_id` | Capturar una preautorización |
 | `cards_new` | `card_id`, `user_id`, `user_cell_phone`, `user_mail`, `return_url` | Iniciar un catastro |
 | `users_cards` | `user_id` | Listar tarjetas |
-| `charge` | `shop_process_id`, `amount`, `alias_token`, `description`, `currency?`, `number_of_payments?`, `additional_data?`, `iva_amount?`, `preauthorization?` | Cobrar con tarjeta guardada |
+| `charge` | `shop_process_id`, `amount`, `alias_token`, `description`, `currency?`, `number_of_payments?`, `additional_data?`, `iva_amount?`, `preauthorization?`, `return_url?`, `extra_response_attributes?` | Cobrar con tarjeta guardada |
 | `delete_card` | `user_id`, `alias_token` | Borrar una tarjeta |
 
 ## QR: `Bancard.qr`

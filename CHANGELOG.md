@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- `charge` acepta `return_url` y `extra_response_attributes` para cobros con 3D Secure.
+
 ## 0.1.0 (sin publicar)
 
 - Cliente vPOS 0.3: single_buy, confirmations, rollback, preauthorizations/confirm,
