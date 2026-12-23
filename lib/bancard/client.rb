@@ -72,8 +72,7 @@ module Bancard
 
     def delete_card(user_id:, alias_token:)
       request(:delete, "users/#{Integer(user_id)}/cards",
-              token: Token.delete_card(private_key, user_id, alias_token),
-              alias_token: alias_token)
+              { token: Token.delete_card(private_key, user_id, alias_token), alias_token: alias_token })
     end
 
     # Cobro con una tarjeta catastrada (alias_token sale de users_cards).
