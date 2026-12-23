@@ -97,7 +97,9 @@ module Bancard
       operation[:preauthorization] = "S" if preauthorization
       operation[:return_url] = return_url if return_url
       operation[:extra_response_attributes] = Array(extra_response_attributes) if extra_response_attributes
-      post("charge", operation)
+      # La respuesta de charge trae `operation` y puede no traer `status`: un
+      # rechazado (response "N") o un pedido de 3DS no son errores de la API.
+      request(:post, "charge", operation, accept_operation: true)
     end
 
     private
@@ -110,12 +112,13 @@ module Bancard
       request(:post, path, operation)
     end
 
-    def request(method, path, operation)
+    def request(method, path, operation, accept_operation: false)
       body = { public_key: config.public_key, operation: operation }
       response = http.request(method, "#{API_PREFIX}/#{path}", body)
-      raise ApiError, response unless response.success?
+      return response if response.success?
+      return response if accept_operation && response.http_status < 400 && response["operation"].is_a?(Hash)
 
-      response
+      raise ApiError, response
     end
 
     def http

@@ -97,4 +97,19 @@ class ClientTest < Minitest::Test
     Bancard::Client.new.charge(shop_process_id: 5, amount: 1000, alias_token: "tok", description: "x")
     assert_requested stub
   end
+
+  def test_charge_answer_without_status_is_not_an_error
+    stub_request(:post, "#{STAGING}/charge")
+      .to_return(json(operation: { response: "N", response_code: "51", response_description: "Fondos insuficientes" }))
+    response = Bancard::Client.new.charge(shop_process_id: 6, amount: 1000, alias_token: "tok", description: "x")
+    assert_equal "N", response["operation"]["response"]
+  end
+
+  def test_charge_error_without_operation_still_raises
+    stub_request(:post, "#{STAGING}/charge")
+      .to_return(json(status: "error", messages: [{ key: "InvalidTokenError", dsc: "x" }]))
+    assert_raises(Bancard::ApiError) do
+      Bancard::Client.new.charge(shop_process_id: 7, amount: 1000, alias_token: "tok", description: "x")
+    end
+  end
 end

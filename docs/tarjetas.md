@@ -45,6 +45,8 @@ Bancard.client.charge(
 )
 ```
 
+`charge` responde con `response["operation"]`: `response` `"S"` y `response_code` `"00"` es aprobado, `"N"` es rechazado (el motivo está en `response_description`). Un rechazo no lanza `Bancard::ApiError`, porque esa respuesta puede llegar sin `status`.
+
 Dejá el pago pendiente hasta que la [confirmación](confirmaciones.md) lo resuelva. Si `charge` termina en `Bancard::ConnectionError`, no sabés si se cobró: consultá con `confirmation` antes de crear otro cobro.
 
 Con tarjetas de débito, Bancard puede pedir que el cliente confirme con su PIN. Para eso está otro iframe, que recibe el `alias_token`:

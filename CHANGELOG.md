@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - `charge` acepta `return_url` y `extra_response_attributes` para cobros con 3D Secure.
+- `charge` ya no lanza `ApiError` cuando la respuesta trae `operation` sin `status` (rechazos y 3DS).
 
 ## 0.1.0 (sin publicar)
 
