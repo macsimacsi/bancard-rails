@@ -72,13 +72,16 @@ module Bancard
 
     def delete_card(user_id:, alias_token:)
       request(:delete, "users/#{Integer(user_id)}/cards",
-              token: Token.delete_card(private_key, user_id, alias_token),
-              alias_token: alias_token)
+              { token: Token.delete_card(private_key, user_id, alias_token), alias_token: alias_token })
     end
 
     # Cobro con una tarjeta catastrada (alias_token sale de users_cards).
+    # Con 3D Secure, Bancard responde solo con un process_id para el iframe de
+    # verificación y el titular vuelve a `return_url`. `extra_response_attributes`
+    # pide campos extra en la respuesta, por ejemplo ["confirmation.process_id"].
     def charge(shop_process_id:, amount:, alias_token:, description:, currency: "PYG",
-               number_of_payments: 1, additional_data: "", iva_amount: nil, preauthorization: false)
+               number_of_payments: 1, additional_data: "", iva_amount: nil, preauthorization: false,
+               return_url: nil, extra_response_attributes: nil)
       operation = {
         token: Token.charge(private_key, shop_process_id, amount, currency, alias_token),
         shop_process_id: shop_process_id,
@@ -91,7 +94,11 @@ module Bancard
       }
       operation[:iva_amount] = Token.amount(iva_amount) if iva_amount
       operation[:preauthorization] = "S" if preauthorization
-      post("charge", operation)
+      operation[:return_url] = return_url if return_url
+      operation[:extra_response_attributes] = Array(extra_response_attributes) if extra_response_attributes
+      # La respuesta de charge trae `operation` y puede no traer `status`: un
+      # rechazado (response "N") o un pedido de 3DS no son errores de la API.
+      request(:post, "charge", operation, accept_operation: true)
     end
 
     private
@@ -104,12 +111,13 @@ module Bancard
       request(:post, path, operation)
     end
 
-    def request(method, path, operation)
+    def request(method, path, operation, accept_operation: false)
       body = { public_key: config.public_key, operation: operation }
       response = http.request(method, "#{API_PREFIX}/#{path}", body)
-      raise ApiError, response unless response.success?
+      return response if response.success?
+      return response if accept_operation && response.http_status < 400 && response["operation"].is_a?(Hash)
 
-      response
+      raise ApiError, response
     end
 
     def http

@@ -45,6 +45,8 @@ Bancard.client.charge(
 )
 ```
 
+`charge` responde con `response["operation"]`: `response` `"S"` y `response_code` `"00"` es aprobado, `"N"` es rechazado (el motivo está en `response_description`). Un rechazo no lanza `Bancard::ApiError`, porque esa respuesta puede llegar sin `status`.
+
 Dejá el pago pendiente hasta que la [confirmación](confirmaciones.md) lo resuelva. Si `charge` termina en `Bancard::ConnectionError`, no sabés si se cobró: consultá con `confirmation` antes de crear otro cobro.
 
 Con tarjetas de débito, Bancard puede pedir que el cliente confirme con su PIN. Para eso está otro iframe, que recibe el `alias_token`:
@@ -52,6 +54,25 @@ Con tarjetas de débito, Bancard puede pedir que el cliente confirme con su PIN.
 ```erb
 <%= bancard_checkout_iframe(type: :alias_token_confirmation, alias_token: @alias_token, data: { controller: "bancard" }) %>
 ```
+
+### 3D Secure
+
+Si la tarjeta pide 3D Secure, `charge` no aprueba ni rechaza: devuelve una `operation` con todos los datos vacíos salvo `process_id`. Con ese `process_id` el titular completa la verificación en el iframe `Bancard.Charge3DS` del script de checkout, y el resultado llega a la [confirmación](confirmaciones.md). Para eso pasá `return_url` (a dónde vuelve el titular) y pedí el `process_id` en la respuesta:
+
+```ruby
+response = Bancard.client.charge(
+  shop_process_id: payment.id,
+  amount: payment.amount,
+  alias_token: alias_token,
+  description: "Plan mensual",
+  return_url: verify_payment_url(payment),
+  extra_response_attributes: ["confirmation.process_id"]
+)
+operation = response["operation"] || {}
+needs_3ds = operation["response"].to_s.empty? && operation["process_id"]
+```
+
+Fuente: especificación vPOS 2.0 Single Buy v1.23 de Bancard (cobro con token y 3DS). La gema todavía no trae un helper para el iframe `Charge3DS`; hoy lo arma la app.
 
 ## 4. Borrar
 
