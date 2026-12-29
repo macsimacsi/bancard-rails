@@ -7,7 +7,10 @@ module Bancard
   #
   #   confirmation = Bancard::Confirmation.new(JSON.parse(request.raw_post))
   #   confirmation.valid?    # token correcto
-  #   confirmation.approved? # response == "S"
+  #   confirmation.approved? # response "S" y response_code "00"
+  #   confirmation.rejected? # hay resultado y no es una aprobación
+  #
+  # `response` "S" solo dice que Bancard procesó el pago, no que lo aprobó.
   class Confirmation
     attr_reader :operation
 
@@ -29,6 +32,17 @@ module Bancard
 
     def approved?
       operation["response"] == "S" && operation["response_code"].to_s == "00"
+    end
+
+    # Verdadero con "N", o con "S" y un código distinto de "00" (por ejemplo "51",
+    # fondos insuficientes). Sin resultado o con datos incompletos es falso: el pago
+    # sigue pendiente, así que `rejected?` no es lo contrario de `approved?`.
+    def rejected?
+      case operation["response"]
+      when "N" then true
+      when "S" then !["", "00"].include?(operation["response_code"].to_s.strip)
+      else false
+      end
     end
 
     %w[token shop_process_id amount currency response response_details response_code

@@ -4,6 +4,8 @@
 
 - `charge` acepta `return_url` y `extra_response_attributes` para cobros con 3D Secure.
 - `charge` ya no lanza `ApiError` cuando la respuesta trae `operation` sin `status` (rechazos y 3DS).
+- `Confirmation#rejected?`: verdadero con `"N"`, o con `"S"` y un código distinto de `"00"`. Sin resultado da falso.
+- Documentación: `response` `"S"` significa procesado, no aprobado. También se explican `DuplicatePaymentError` y la tarjeta ya catastrada.
 
 ## 0.1.0 (sin publicar)
 

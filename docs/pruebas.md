@@ -25,7 +25,12 @@ response = Net::HTTP.post(URI("http://localhost:3000/bancard/confirmations"), bo
 puts "#{response.code} #{response.body}"
 ```
 
-Para probar un rechazo, cambiá `response` a `"N"` y `response_code` a otro valor.
+Para probar un rechazo, probá las dos formas en que puede llegar:
+
+- `response: "S"` con `response_code: "51"` (fondos insuficientes). Es la que se vio en staging, y la que se escapa si tu código solo mira `"N"`.
+- `response: "N"` con un `response_code` distinto de `"00"`.
+
+En los dos casos `confirmation.rejected?` da `true` y `confirmation.approved?` da `false`.
 
 ## Test de la confirmación
 
@@ -53,6 +58,12 @@ class BancardConfirmationTest < ActionDispatch::IntegrationTest
     assert_equal "123456", @payment.reload.authorization_number
   end
 
+  test "un rechazo con S y código 51 no queda pendiente" do
+    confirm(@payment, code: "51")
+
+    assert_predicate @payment.reload, :rejected?
+  end
+
   test "un monto distinto queda en revisión" do
     confirm(@payment, amount: "1000.00")
 
@@ -68,11 +79,11 @@ class BancardConfirmationTest < ActionDispatch::IntegrationTest
 
   private
 
-  def confirm(payment, amount: "150000.00", token: nil)
+  def confirm(payment, amount: "150000.00", token: nil, code: "00")
     token ||= Bancard::Token.confirm("clave-de-test", payment.id, amount, "PYG")
     post "/bancard/confirmations", as: :json, params: {
       operation: { token: token, shop_process_id: payment.id, amount: amount, currency: "PYG",
-                   response: "S", response_code: "00", authorization_number: "123456" }
+                   response: "S", response_code: code, authorization_number: "123456" }
     }
   end
 end
