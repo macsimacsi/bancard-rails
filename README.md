@@ -23,7 +23,7 @@ Si trabajás con un agente, empezá por [este pedido para copiar](docs/agentes.m
 ## Instalación
 
 ```ruby
-gem "bancard-rails", github: "macsimacsi/bancard-rails"
+gem "bancard-rails"
 ```
 
 ```sh
@@ -73,9 +73,9 @@ El recorrido completo, con modelo, rutas, vistas y JavaScript, está en [Primer 
 
 ## Estado
 
-- **Sin probar contra Bancard.** Los tests usan respuestas simuladas; falta el recorrido en staging con credenciales reales.
+- **Probada en parte contra Bancard.** El 28/12/2026 una app que usa la gema consultó en staging un cobro con tarjeta guardada. El resto del recorrido no está verificado y los tests automáticos usan respuestas simuladas.
 - **QR incompleto.** Genera y revierte, pero el engine todavía no recibe avisos de pagos QR.
-- **Sin publicar en RubyGems.** Se instala desde GitHub.
+- **Primera versión.** Hasta la 1.0 puede haber cambios incompatibles; se avisan en el [CHANGELOG](CHANGELOG.md).
 
 ## Sumate
 

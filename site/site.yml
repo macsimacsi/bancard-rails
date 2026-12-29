@@ -80,13 +80,13 @@ tips:
 
 status:
   - label: "Pruebas"
-    text: "Tests automáticos con respuestas simuladas, en Ruby 3.2 a 3.4 y Rails 7.1 a 8.1. Todavía no se probó contra los servidores de Bancard."
+    text: "Tests automáticos con respuestas simuladas, en Ruby 3.2 a 3.4 y Rails 7.1 a 8.1. En el staging de Bancard solo se verificó la consulta de un cobro con tarjeta guardada."
   - label: "vPOS 0.3"
     text: "Pago, consulta, reversa, preautorización, catastro, cobro con tarjeta guardada."
   - label: "Bancard QR"
     text: "Genera y revierte. Falta recibir el aviso de pago."
   - label: "Instalación"
-    text: "Desde GitHub. Todavía no está en RubyGems."
+    text: "Desde RubyGems. Es la primera versión: hasta la 1.0 puede haber cambios incompatibles."
 
 help:
   - "Hacer un pago, una consulta y una reversa en el staging de Bancard."
@@ -101,7 +101,7 @@ contributors:
 prompt: |
   Integrá Bancard vPOS en esta app Rails con la gema bancard-rails.
 
-  1. Agregá la gema al Gemfile desde github: "macsimacsi/bancard-rails" y corré bundle install.
+  1. Agregá gem "bancard-rails" al Gemfile y corré bundle install.
   2. Leé AGENTS.md y docs/inicio-rapido.md, docs/confirmaciones.md y docs/tips.md
      dentro de la carpeta que devuelve `bundle show bancard-rails`.
   3. Mostrame un plan corto antes de tocar código: qué modelo representa el pedido,
@@ -124,7 +124,7 @@ llms_notes: |
 
   Sin verificar o sin implementar:
 
-  - La gema se probó con respuestas simuladas, no contra los servidores de Bancard.
+  - La gema se probó con respuestas simuladas. En el staging de Bancard solo se verificó la consulta de un cobro con tarjeta guardada.
   - El engine no recibe avisos de pagos QR. No inventes un endpoint para eso.
   - `config.environment = :staging` no cambia el servidor de QR, que por defecto es el de producción.
   - No está confirmado qué respuesta espera Bancard a su `POST` vacío de monitoreo; hoy el engine responde `401`.
