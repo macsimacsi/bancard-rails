@@ -25,6 +25,8 @@ response = Bancard.client.cards_new(
 
 Al terminar, el controlador de Stimulus del [primer pago](inicio-rapido.md) redirige a `return_url` con el resultado en `status`. Confirmalo listando las tarjetas, no con ese parámetro.
 
+Cada tarjeta se puede catastrar una sola vez por comercio, entre todos tus usuarios. Si ya la registró otra cuenta, Bancard contesta [`La tarjeta ya ha sido catastrada en este comercio`](errores.md).
+
 ## 2. Listar
 
 ```ruby
@@ -37,7 +39,7 @@ Pedí la lista justo antes de cobrar o borrar y usá el `alias_token` de esa res
 
 ```ruby
 payment = order.payments.create!(amount: order.total)
-Bancard.client.charge(
+response = Bancard.client.charge(
   shop_process_id: payment.id,
   amount: payment.amount,
   alias_token: cards.first["alias_token"],
@@ -45,9 +47,26 @@ Bancard.client.charge(
 )
 ```
 
-`charge` responde con `response["operation"]`: `response` `"S"` y `response_code` `"00"` es aprobado, `"N"` es rechazado (el motivo está en `response_description`). Un rechazo no lanza `Bancard::ApiError`, porque esa respuesta puede llegar sin `status`.
+`charge` responde con `response["operation"]`. `response` `"S"` significa que Bancard procesó el pago, **no que lo aprobó**: mirá también `response_code`.
 
-Dejá el pago pendiente hasta que la [confirmación](confirmaciones.md) lo resuelva. Si `charge` termina en `Bancard::ConnectionError`, no sabés si se cobró: consultá con `confirmation` antes de crear otro cobro.
+| `response` | `response_code` | Resultado |
+|---|---|---|
+| `"S"` | `"00"` | Aprobado |
+| `"S"` | otro, por ejemplo `"51"` | Rechazado |
+| `"N"` | cualquiera | Rechazado |
+| vacío | vacío | Todavía no hay resultado: sigue pendiente |
+
+Para no repetir esa regla en tu app, leé la respuesta con `Bancard::Confirmation`:
+
+```ruby
+result = Bancard::Confirmation.new({ "operation" => response["operation"] })
+result.approved? # "S" y "00"
+result.rejected? # "N", o "S" con otro código
+```
+
+Si los dos dan `false`, el pago sigue pendiente. El motivo de un rechazo está en `response_description` y `extended_response_description`; hay un [ejemplo real](confirmaciones.md#rechazo-con-s) en Confirmaciones. Un rechazo no lanza `Bancard::ApiError`, porque esa respuesta puede llegar sin `status`.
+
+Dejá el pago pendiente hasta que la [confirmación](confirmaciones.md) lo resuelva. Si `charge` termina en `Bancard::ConnectionError`, no sabés si se cobró: consultá con `confirmation` antes de crear otro cobro. Si lanza `Bancard::ApiError` con la clave `DuplicatePaymentError`, no es un rechazo de la tarjeta: Bancard no deja repetir el mismo pago antes de 5 minutos. Está explicado en [Errores frecuentes](errores.md).
 
 Con tarjetas de débito, Bancard puede pedir que el cliente confirme con su PIN. Para eso está otro iframe, que recibe el `alias_token`:
 

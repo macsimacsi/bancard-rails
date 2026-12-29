@@ -73,8 +73,10 @@ class Payment < ApplicationRecord
     with_lock do
       next unless pending? || rejected?
 
-      if !confirmation.approved?
+      if confirmation.rejected?
         update!(status: "rejected", failure_reason: confirmation.response_description)
+      elsif !confirmation.approved?
+        next # todavía sin resultado: sigue pendiente
       elsif BigDecimal(confirmation.amount.to_s) == amount
         update!(status: "paid", authorization_number: confirmation.authorization_number)
       else

@@ -18,11 +18,31 @@ Si tu callback lanza una excepción, la respuesta es `500` y Bancard no recibe e
 | Método | Contenido |
 |---|---|
 | `approved?` | `true` solo si `response` es `"S"` y `response_code` es `"00"` |
+| `rejected?` | `true` si Bancard dio un resultado y no es una aprobación: `"N"`, o `"S"` con un código distinto de `"00"` |
+| `response`, `response_code` | Los dos datos con los que se decide el resultado |
 | `shop_process_id` | El identificador que mandaste al iniciar el pago |
 | `amount`, `currency` | Monto y moneda; el monto es texto, por ejemplo `"150000.00"` |
 | `authorization_number`, `ticket_number` | Datos para el comprobante y para reclamos |
 | `response_description`, `extended_response_description` | Motivo informado, útil ante un rechazo |
 | `security_information` | Datos de seguridad de la tarjeta, si vinieron |
+
+## Rechazo con "S"
+
+`response` `"S"` significa que Bancard procesó el pago, no que lo aprobó. Este es el resultado de una consulta por un cobro con tarjeta guardada sin fondos, visto en el staging de Bancard (vPOS 2.0) el 28/12/2026:
+
+```json
+{
+  "response": "S",
+  "response_code": "51",
+  "response_details": "Procesado Satisfactoriamente",
+  "response_description": "Transaccion denegada",
+  "extended_response_description": "FONDOS INSUFICIENTES"
+}
+```
+
+Si tratás como rechazo solo `"N"`, ese pago queda esperando para siempre. Usá `rejected?`, que cubre las dos formas.
+
+`rejected?` no es lo contrario de `approved?`: si todavía no hay resultado o faltan datos, los dos dan `false` y el pago sigue pendiente.
 
 ## Con eventos en lugar de callback
 

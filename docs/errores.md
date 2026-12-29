@@ -26,6 +26,7 @@ end
 | `BuyNotFoundError` | El `shop_process_id` no existe en ese entorno |
 | `PaymentNotFoundError` | El pago se inició pero el cliente no pagó |
 | `AlreadyRollbackedError` | Ya estaba reversado; no hace falta repetirlo |
+| `DuplicatePaymentError` | Se repitió el mismo pago antes de 5 minutos. [No es un rechazo](#duplicatepaymenterror-al-cobrar) |
 | `TransactionAlreadyConfirmed` | Pasó la ventana de reversa; hay que pedirla a Bancard |
 
 ## Síntomas
@@ -37,6 +38,18 @@ Abrí la consola del navegador. Si menciona `frame-src`, falta habilitar el serv
 ### El formulario no crece o no redirige al terminar
 
 El iframe no tiene `data-controller="bancard"` o el controlador de Stimulus no se registró.
+
+### `DuplicatePaymentError` al cobrar
+
+El mensaje completo es `You should wait 5 minutes to make the same payment.` Bancard no deja repetir el mismo pago antes de 5 minutos. No es un rechazo de la tarjeta: no le digas al cliente que su banco lo rechazó ni le pidas otra tarjeta por esto. Consultá primero cómo terminó el intento anterior con `Bancard.client.confirmation` y, si hace falta cobrar de nuevo, esperá los 5 minutos.
+
+Visto en staging el 28/12/2026. No está verificado qué datos compara Bancard para decidir que es el mismo pago.
+
+### `La tarjeta ya ha sido catastrada en este comercio`
+
+Cada tarjeta se puede registrar una sola vez por comercio, entre todos los usuarios, no una vez por usuario. Si la persona no la ve en su lista, puede estar registrada en otra cuenta de tu app. No muestres de quién es esa cuenta.
+
+Visto en staging el 28/12/2026. No está verificado si [borrarla](tarjetas.md) desde la otra cuenta permite registrarla de nuevo.
 
 ### Las confirmaciones dan 401
 

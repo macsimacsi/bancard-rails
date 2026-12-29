@@ -97,7 +97,8 @@ module Bancard
       operation[:return_url] = return_url if return_url
       operation[:extra_response_attributes] = Array(extra_response_attributes) if extra_response_attributes
       # La respuesta de charge trae `operation` y puede no traer `status`: un
-      # rechazado (response "N") o un pedido de 3DS no son errores de la API.
+      # rechazado (response "N", o "S" con response_code distinto de "00") o un
+      # pedido de 3DS no son errores de la API.
       request(:post, "charge", operation, accept_operation: true)
     end
 
