@@ -37,7 +37,8 @@ jobs:
       - name: Comprobar la versión
         env:
           VERSION: ${{ inputs.version }}
-        run: ruby -r./lib/bancard/version -e 'abort "version.rb dice #{Bancard::VERSION}" unless ENV["VERSION"] == Bancard::VERSION'
+        run: |
+          ruby -r./lib/bancard/version -e 'abort "version.rb dice #{Bancard::VERSION}" unless ENV["VERSION"] == Bancard::VERSION'
       - run: bundle install
       - run: bundle exec rake test
       - uses: rubygems/release-gem@v1
