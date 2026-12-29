@@ -1,16 +1,13 @@
 # Changelog
 
-## Sin publicar
+## 0.1.0
 
-- `charge` acepta `return_url` y `extra_response_attributes` para cobros con 3D Secure.
-- `charge` ya no lanza `ApiError` cuando la respuesta trae `operation` sin `status` (rechazos y 3DS).
-- `Confirmation#rejected?`: verdadero con `"N"`, o con `"S"` y un código distinto de `"00"`. Sin resultado da falso.
-- Documentación: `response` `"S"` significa procesado, no aprobado. También se explican `DuplicatePaymentError` y la tarjeta ya catastrada.
-
-## 0.1.0 (sin publicar)
+Primera versión publicada en RubyGems.
 
 - Cliente vPOS 0.3: single_buy, confirmations, rollback, preauthorizations/confirm,
   cards/new, users/:id/cards (listar y borrar), charge.
+- `charge` acepta `return_url` y `extra_response_attributes` para cobros con 3D Secure, y devuelve la respuesta sin lanzar `ApiError` cuando trae `operation` sin `status` (rechazos y 3DS).
+- `Confirmation#approved?` y `Confirmation#rejected?`. `response` `"S"` significa procesado, no aprobado: es rechazo con `"N"`, o con `"S"` y un código distinto de `"00"`.
 - Cliente Bancard QR: generate-qr-express y revert.
 - Validación de confirmaciones (webhook) y Rails engine con `POST /bancard/confirmations`.
 - Helper `bancard_checkout_iframe` y `Bancard.checkout_url`.

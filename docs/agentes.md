@@ -24,7 +24,7 @@ ls "$(bundle show bancard-rails)/docs"
 ```text
 Integrá Bancard vPOS en esta app Rails con la gema bancard-rails.
 
-1. Agregá la gema al Gemfile desde github: "macsimacsi/bancard-rails" y corré bundle install.
+1. Agregá gem "bancard-rails" al Gemfile y corré bundle install.
 2. Leé AGENTS.md y docs/inicio-rapido.md, docs/confirmaciones.md y docs/tips.md
    dentro de la carpeta que devuelve `bundle show bancard-rails`.
 3. Mostrame un plan corto antes de tocar código: qué modelo representa el pedido,

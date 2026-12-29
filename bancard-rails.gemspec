@@ -22,5 +22,5 @@ Gem::Specification.new do |spec|
                    "LICENSE", "CHANGELOG.md"]
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "base64"
+  spec.add_dependency "base64", "~> 0.1"
 end

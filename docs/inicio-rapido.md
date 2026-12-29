@@ -8,10 +8,10 @@ Al terminar esta guía tu tienda crea un pago, muestra el formulario de Bancard 
 
 ## 1. Instalar
 
-La gema todavía no está en RubyGems, así que se instala desde GitHub:
+Agregá la gema al `Gemfile`:
 
 ```ruby
-gem "bancard-rails", github: "macsimacsi/bancard-rails"
+gem "bancard-rails"
 ```
 
 ```sh

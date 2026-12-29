@@ -21,6 +21,15 @@ Abrí un [issue](https://github.com/macsimacsi/bancard-rails/issues/new/choose) 
 
 Podés trabajar con un agente de código: las reglas están en [AGENTS.md](AGENTS.md). Revisá y entendé lo que mandás; la responsabilidad del cambio es tuya.
 
+## Publicar una versión
+
+Solo para quien mantiene la gema. Se publica desde GitHub con [Trusted Publishing](https://guides.rubygems.org/trusted-publishing/), sin claves guardadas en el repositorio.
+
+1. En un pull request, cambiá `lib/bancard/version.rb` y el título de la sección en `CHANGELOG.md`. Mergealo.
+2. En Actions, abrí **Publicar en RubyGems**, elegí `main` y escribí la versión. Si no coincide con la del código, no se publica.
+
+El workflow corre los tests, publica la gema y crea el tag. Un número de versión publicado no se puede volver a usar. El campo `owner` solo hace falta la primera vez.
+
 ## Agregarte a la lista de colaboradores
 
 En tu mismo pull request sumá tu usuario de GitHub en `contributors`, dentro de `site/site.yml`, y tu foto en la sección "Sumate" del README. Si ayudaste sin mandar código, pedilo en el issue y te agregamos.

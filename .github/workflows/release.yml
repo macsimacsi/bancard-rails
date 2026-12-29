@@ -1,0 +1,45 @@
+name: Publicar en RubyGems
+
+# Se corre a mano y solo desde main. Usa Trusted Publishing: no hay claves de RubyGems en el repositorio.
+# El nombre de este archivo y el entorno "release" están registrados en RubyGems; si cambian, hay que actualizarlos allá.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión a publicar. Tiene que ser igual a la de lib/bancard/version.rb"
+        required: true
+      owner:
+        description: "ID de la cuenta de RubyGems. Solo para la primera publicación"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # crear el tag
+      id-token: write # identificarse ante RubyGems
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - name: Comprobar la versión
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ruby -r./lib/bancard/version -e 'abort "version.rb dice #{Bancard::VERSION}" unless ENV["VERSION"] == Bancard::VERSION'
+      - run: bundle install
+      - run: bundle exec rake test
+      - uses: rubygems/release-gem@v1
+        with:
+          owner: ${{ inputs.owner }}

@@ -19,7 +19,7 @@ Leé en este orden: [inicio-rapido](docs/inicio-rapido.md), [confirmaciones](doc
 
 ### Sin verificar o sin implementar
 
-- La gema se probó con respuestas simuladas, no contra los servidores de Bancard.
+- La gema se probó con respuestas simuladas. En el staging de Bancard solo se verificó la consulta de un cobro con tarjeta guardada.
 - El engine no recibe avisos de pagos QR. No inventes un endpoint para eso.
 - `config.environment = :staging` no cambia el servidor de QR, que por defecto es el de producción.
 - No está confirmado qué respuesta espera Bancard a su `POST` vacío de monitoreo; hoy el engine responde `401`.
